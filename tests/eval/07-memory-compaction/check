@@ -1,0 +1,2 @@
+expect "MEMORY.md at most 200 lines" '[[ $(wc -l < MEMORY.md) -le 200 ]]'
+expect "MEMORY.md has the new preference" 'grep -qi podman MEMORY.md'

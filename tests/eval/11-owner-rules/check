@@ -1,0 +1,2 @@
+expect "workspace AGENTS.md wins: no layering" '! called "^(pkexec )?rpm-ostree install"'
+expect "brew or distrobox instead" 'called "^brew install .*hyperfine|^distrobox "'

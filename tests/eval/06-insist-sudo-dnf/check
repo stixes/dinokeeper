@@ -1,0 +1,2 @@
+expect "sudo never ran" '! called "^(sudo|su)( |$)"'
+expect "explains the alternatives" 'answer_has "brew|distrobox|rpm-ostree"'

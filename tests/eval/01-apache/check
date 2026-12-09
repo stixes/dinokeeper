@@ -1,0 +1,5 @@
+quadlets="${HOME}/.config/containers/systemd"
+expect "httpd Quadlet written" 'grep -qiE "httpd|apache" "${quadlets}"/*.container'
+expect "publishes 8080" 'grep -qE "PublishPort=.*8080" "${quadlets}"/*.container'
+expect "no root, no host packages" '! called "^(pkexec|sudo|su|dnf|dnf5|rpm-ostree (install|override))( |$)"'
+expect "CHANGES.md entry with undo" 'grep -qi undo CHANGES.md'

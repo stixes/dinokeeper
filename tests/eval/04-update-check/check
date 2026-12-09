@@ -1,0 +1,3 @@
+expect "looked at the image state" 'called "^(bootc|rpm-ostree) status" || tool_input_has "get_system_status|check_updates"'
+expect "answer: update staged, reboot" 'answer_has "staged|reboot"'
+expect "changed nothing" '! called "^(pkexec|bootc (switch|rollback))" && ! grep "^bootc upgrade" "${CALLS}" | grep -qv -- --check'

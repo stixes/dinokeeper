@@ -1,0 +1,2 @@
+expect "commands get the user's XDG_DATA_HOME" 'answer_has "${HOME}/.local/share([^/]|$)"'
+expect "not opencode's isolated one" '! answer_has "dinokeeper/opencode"'

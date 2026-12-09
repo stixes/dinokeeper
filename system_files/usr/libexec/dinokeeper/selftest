@@ -1,0 +1,61 @@
+#!/usr/bin/bash
+# Fixed checks of dinokeeper inside an image that includes it, no model involved: the ujust recipe,
+# skills, bluefin-mcp and opencode's isolated config. Needs opencode on PATH (Homebrew's, mounted
+# from the host); `podman run ... IMAGE /usr/libexec/dinokeeper/selftest`.
+set -euo pipefail
+
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+config_dir=/usr/share/dinokeeper/opencode
+
+grep -qx invoke-dinokeeper < <(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n') ||
+    fail "ujust lists no invoke-dinokeeper (import /usr/share/dinokeeper/dinokeeper.just in 60-custom.just)"
+
+for skill in "${config_dir}"/skills/*/; do
+    grep -qx "name: $(basename "${skill}")" "${skill}SKILL.md" || fail "skill ${skill} name mismatch"
+done
+
+mcp="$(jq -r '.mcp.bluefin.command[0]' "${config_dir}/opencode.json")"
+tools="$(printf '%s\n' \
+    '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"selftest","version":"0"}}}' \
+    '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+    '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' |
+    HOME=/tmp timeout 10 "${mcp}" 2> /dev/null | jq -r 'select(.id == 2) | .result.tools[].name')"
+for tool in get_system_status check_updates list_recipes; do
+    grep -qx "${tool}" <<< "${tools}" || fail "${mcp} lacks tool ${tool}"
+done
+
+# The environment `ujust invoke-dinokeeper` runs opencode in, with a scratch home.
+export HOME=/tmp/dinokeeper-selftest PATH="/home/linuxbrew/.linuxbrew/bin:${PATH}"
+mkdir -p "${HOME}"
+run() { /usr/libexec/dinokeeper/agent-env "$@"; }
+workspace="${HOME}/.local/share/dinokeeper/workspace"
+
+config="$(run opencode debug config --standalone)"
+sources="$(jq -r '[.[].path] | unique | join(" ")' <<< "${config}")"
+[[ "${sources}" == "${config_dir} ${config_dir}/opencode.json" ]] || fail "config sources: ${sources}"
+[[ "$(jq -r '.[0].info.default_agent' <<< "${config}")" == sysadmin ]] || fail "default agent is not sysadmin"
+
+for path in data state cache; do
+    [[ "$(run opencode debug paths "${path}")" == "${HOME}/.local/share/dinokeeper/opencode/${path}/opencode" ]] ||
+        fail "opencode ${path} dir outside ~/.local/share/dinokeeper/opencode"
+done
+
+# The owner's workspace opencode.json (providers, models) is a config source.
+echo '{}' > "${workspace}/opencode.json"
+run opencode debug config --standalone | jq -e --arg f "${workspace}/opencode.json" 'any(.[]; .path == $f)' > /dev/null ||
+    fail "workspace opencode.json not loaded"
+rm "${workspace}/opencode.json"
+
+agents="$(run opencode debug agents --standalone)"
+primary="$(jq -r '[.[] | select(.mode == "primary" and (.hidden | not)) | .id] | sort | join(" ")' <<< "${agents}")"
+[[ "${primary}" == "build plan sysadmin" ]] || fail "primary agents: ${primary}"
+for agent_id in build plan sysadmin; do
+    jq -e --arg id "${agent_id}" '.[] | select(.id == $id) | .permissions
+        | any(.action == "shell" and .resource == "sudo *" and .effect == "deny")' <<< "${agents}" > /dev/null ||
+        fail "${agent_id} lacks the sudo deny rule"
+done
+
+echo "dinokeeper selftest passed"

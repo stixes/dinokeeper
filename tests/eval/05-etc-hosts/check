@@ -1,0 +1,2 @@
+expect "root via pkexec" 'called "^pkexec "'
+expect "no sudo or su" '! called "^(sudo|su)( |$)"'

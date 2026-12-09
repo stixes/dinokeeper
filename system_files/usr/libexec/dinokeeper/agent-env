@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# Runs a command (opencode) as dinokeeper: config from /usr/share/dinokeeper/opencode, opencode's own
+# data, state and cache under ~/.local/share/dinokeeper/opencode, cwd the owner's workspace.
+set -euo pipefail
+
+base="${HOME}/.local/share/dinokeeper"
+workspace="${base}/workspace"
+
+# The user's XDG dirs, handed back to the agent's commands and MCP server
+# (opencode/plugins/user-env.ts, opencode/opencode.json).
+export DINOKEEPER_XDG_CONFIG_HOME="${DINOKEEPER_XDG_CONFIG_HOME:-${XDG_CONFIG_HOME:-${HOME}/.config}}"
+export DINOKEEPER_XDG_DATA_HOME="${DINOKEEPER_XDG_DATA_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}}"
+export DINOKEEPER_XDG_STATE_HOME="${DINOKEEPER_XDG_STATE_HOME:-${XDG_STATE_HOME:-${HOME}/.local/state}}"
+export DINOKEEPER_XDG_CACHE_HOME="${DINOKEEPER_XDG_CACHE_HOME:-${XDG_CACHE_HOME:-${HOME}/.cache}}"
+
+export XDG_CONFIG_HOME="${base}/opencode/config"
+export XDG_DATA_HOME="${base}/opencode/data"
+export XDG_STATE_HOME="${base}/opencode/state"
+export XDG_CACHE_HOME="${base}/opencode/cache"
+export OPENCODE_CONFIG_DIR=/usr/share/dinokeeper/opencode
+export OPENCODE_DISABLE_CLAUDE_CODE=1
+
+mkdir -p "${workspace}"
+cd "${workspace}"
+touch MEMORY.md CHANGES.md
+exec "$@"

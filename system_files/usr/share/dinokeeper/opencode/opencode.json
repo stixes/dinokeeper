@@ -1,0 +1,28 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "default_agent": "sysadmin",
+  "update": "disable",
+  "instructions": ["MEMORY.md", "/usr/share/dinokeeper/host.md"],
+  "mcp": {
+    "bluefin": {
+      "type": "local",
+      "command": ["/usr/bin/bluefin-mcp"],
+      "environment": {
+        "XDG_CONFIG_HOME": "{env:DINOKEEPER_XDG_CONFIG_HOME}",
+        "XDG_DATA_HOME": "{env:DINOKEEPER_XDG_DATA_HOME}",
+        "XDG_STATE_HOME": "{env:DINOKEEPER_XDG_STATE_HOME}",
+        "XDG_CACHE_HOME": "{env:DINOKEEPER_XDG_CACHE_HOME}"
+      }
+    }
+  },
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "sudo", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "su *", "effect": "deny" },
+    { "action": "shell", "resource": "pkexec sudo*", "effect": "deny" },
+    { "action": "shell", "resource": "pkexec su *", "effect": "deny" }
+  ]
+}

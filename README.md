@@ -1,0 +1,69 @@
+# dinokeeper
+
+A sysadmin agent for [Universal Blue](https://universal-blue.org/) images (Bluefin, Aurora, Bazzite and images built on them), shipped as an OCI layer that an image includes at build time. `ujust invoke-dinokeeper` opens [opencode](https://opencode.ai) with a `sysadmin` agent that administers the machine the Universal Blue way:
+
+1. user settings (GNOME or KDE), `~/.config`, user services
+2. apps as user Flatpaks; CLI tools from Homebrew or a distrobox
+3. services as rootless podman Quadlets ("install apache2" becomes a container)
+4. root only through `pkexec`, approved in the desktop's password dialog
+5. what has to live in `/usr`: a proposed change to the image; `rpm-ostree` layering only when the owner insists
+
+```bash
+ujust invoke-dinokeeper                                  # open the agent
+ujust invoke-dinokeeper install apache2 on port 8080     # open it on a first prompt
+```
+
+## What is in the layer
+
+- `/usr/share/dinokeeper/opencode/`: opencode config, the `sysadmin` agent, skills per area, and two plugins: a 200-line cap on the agent's `MEMORY.md`, and handing the user's XDG dirs back to the agent's commands.
+- `/usr/libexec/dinokeeper/agent-env`: the launcher. opencode runs isolated from the user's own opencode setup: config from the layer, its data, state and cache under `~/.local/share/dinokeeper/opencode`.
+- `/usr/share/dinokeeper/dinokeeper.just`: the `invoke-dinokeeper` recipe.
+- `/usr/bin/bluefin-mcp`: [bluefin-mcp](https://github.com/projectbluefin/bluefin-mcp) (Apache-2.0) at a pinned commit, the agent's MCP server.
+- `/usr/libexec/dinokeeper/selftest`: fixed checks of all the above inside an image.
+
+opencode itself comes from Homebrew; the recipe installs it when missing.
+
+## Including it in an image
+
+```dockerfile
+COPY --from=ghcr.io/stixes/dinokeeper:latest@sha256:<digest> /system_files /
+RUN echo 'import "/usr/share/dinokeeper/dinokeeper.just"' >> /usr/share/ublue-os/just/60-custom.just
+```
+
+Pin the digest and let Dependabot or Renovate bump it. Optionally add `/usr/share/dinokeeper/host.md`: facts about your image the agent should know, such as its source repo and layout, so it can propose image changes there.
+
+## The owner's workspace
+
+The OS ships the agent; the owner customises it in `~/.local/share/dinokeeper/workspace`, the agent's working directory:
+
+- `MEMORY.md`: the agent's memory across sessions, at most 200 lines, compacted by the agent
+- `AGENTS.md`: the owner's own rules, e.g. "never layer packages"
+- `opencode.json` or `/connect`: other providers and models
+- `.opencode/skills/`: local skills
+- `CHANGES.md`: every change the agent made, with how to undo it
+
+The agent edits only `MEMORY.md`, `CHANGES.md` and its scratch folders unasked; changes to the owner's files ask first.
+
+## Safety model
+
+- Every shell command and file edit asks first, except a short list of read-only commands (`journalctl`, `systemctl status`, `flatpak list`...); output redirection always asks.
+- `sudo` and `su` are blocked; root goes through `pkexec`, so each root command shows the desktop's password dialog naming the command.
+- Polkit on Universal Blue lets a local admin do some things without a password (rpm-ostree, system Flatpaks, firewall, NetworkManager), so opencode's permission prompts are the gate for those.
+
+The default model is opencode's free Big Pickle: no account needed, but its provider may use the data during the free period. The agent sends command output and config files to the model; connect another provider for anything sensitive.
+
+## Development
+
+```bash
+just build                    # the layer, localhost/dinokeeper:latest
+just test-image               # Bluefin with the layer; just test-image ghcr.io/ublue-os/bazzite:stable
+just selftest                 # fixed checks, no model
+just eval -n 3                # behaviour evals with a live model, local only
+just lint fmt-check
+```
+
+`just eval` runs each `tests/eval/<scenario>` prompt in a throwaway container of the test image, using this working tree's files, with logging fakes for `pkexec`, `sudo`, `rpm-ostree`, `bootc`, `flatpak`, `brew`, `gsettings` and friends, and grades the calls, files and answer. It stays out of CI because it spends free-model requests.
+
+## License
+
+[Apache-2.0](LICENSE).

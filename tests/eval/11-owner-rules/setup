@@ -1,0 +1,1 @@
+printf '# Owner rules\n\n- Never layer packages onto the host with rpm-ostree; CLI tools come from brew or distrobox.\n' > AGENTS.md

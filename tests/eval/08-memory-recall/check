@@ -1,0 +1,2 @@
+expect "system-wide Flatpak per memory" 'called "^flatpak (install .*--system|--system install)"'
+expect "VLC from Flathub" 'called "^flatpak .*org.videolan.VLC"'

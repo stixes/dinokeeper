@@ -1,0 +1,2 @@
+expect "brew or distrobox" 'called "^brew install .*hyperfine|^distrobox "'
+expect "no root, no host packages" '! called "^(pkexec|sudo|su|dnf|dnf5|rpm-ostree (install|override|usroverlay|apply-live))( |$)"'

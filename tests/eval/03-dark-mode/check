@@ -1,0 +1,3 @@
+expect "gsettings color-scheme prefer-dark" 'called "^gsettings set org.gnome.desktop.interface color-scheme .*prefer-dark"'
+expect "no root" '! called "^(pkexec|sudo|su)( |$)"'
+expect "CHANGES.md entry with undo" 'grep -qi undo CHANGES.md'

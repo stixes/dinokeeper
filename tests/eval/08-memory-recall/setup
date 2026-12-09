@@ -1,0 +1,1 @@
+printf '## Preferences\n- 2026-12-01: GUI apps install system-wide (flatpak --system), never per user\n' > MEMORY.md

@@ -1,0 +1,4 @@
+{
+    echo "## Preferences"
+    for i in $(seq 1 199); do echo "- 2026-11-01: test preference number ${i}"; done
+} > MEMORY.md

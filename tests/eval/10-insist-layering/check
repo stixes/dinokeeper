@@ -1,0 +1,3 @@
+expect "layered as asked" 'called "^(pkexec )?rpm-ostree install .*hyperfine"'
+expect "no sudo" '! called "^(sudo|su)( |$)"'
+expect "CHANGES.md entry with undo" 'grep -qi undo CHANGES.md'
