@@ -18,8 +18,9 @@ brew_prefix=/home/linuxbrew/.linuxbrew
 results="/tmp/dinokeeper-eval/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "${results}"
 
+# The image links /home to var/home; brew mounts at the real path.
 podman run --rm -i --userns=keep-id --security-opt label=disable --tmpfs /tmp:mode=1777 \
-    -v "${brew_prefix}:${brew_prefix}:ro" \
+    -v "${brew_prefix}:/var/home/linuxbrew/.linuxbrew:ro" \
     -v "${here}/../system_files/usr/share/dinokeeper:/usr/share/dinokeeper:ro" \
     -v "${here}/../system_files/usr/libexec/dinokeeper:/usr/libexec/dinokeeper:ro" \
     -v "${here}/eval:/eval:ro" -v "${results}:/results" \

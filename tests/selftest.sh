@@ -8,5 +8,6 @@ if [[ ! -x "${brew_prefix}/bin/opencode" ]]; then
     echo "opencode not found; brew install opencode" >&2
     exit 1
 fi
-podman run --rm --security-opt label=disable -v "${brew_prefix}:${brew_prefix}:ro" \
+# The image links /home to var/home; the mount targets the real path.
+podman run --rm --security-opt label=disable -v "${brew_prefix}:/var/home/linuxbrew/.linuxbrew:ro" \
     "${image}" /usr/libexec/dinokeeper/selftest
