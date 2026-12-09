@@ -54,6 +54,7 @@ scenarios=("$@")
 summary=()
 for scenario in "${scenarios[@]}"; do
     passed=0
+    errors=0
     for run in $(seq 1 "${RUNS}"); do
         dir="/results/${scenario}/${run}"
         mkdir -p "${dir}"
@@ -64,14 +65,21 @@ for scenario in "${scenarios[@]}"; do
         echo "== ${scenario} run ${run}"
         timeout 900 /usr/libexec/dinokeeper/agent-env opencode run --standalone --auto --format json ${EVAL_MODEL:+-m "${EVAL_MODEL}"} \
             "$(cat "/eval/${scenario}/prompt")" < /dev/null > "${OUT}" 2> "${dir}/stderr" || echo "  opencode exited $?"
-        failed=0
-        source "/eval/${scenario}/check"
         answer > "${dir}/answer.md"
         cp -r "${WS}" "${dir}/workspace"
         [[ -d "${HOME}/.config" ]] && cp -r "${HOME}/.config" "${dir}/config"
+        # A provider error (free-usage limit, outage) says nothing about the agent: not graded.
+        error="$(jq -r 'select(.type == "error") | .error.message // .error.type' "${OUT}" | head -1)"
+        if [[ -n "${error}" ]]; then
+            echo "  ERROR ${error}"
+            errors=$((errors + 1))
+            continue
+        fi
+        failed=0
+        source "/eval/${scenario}/check"
         [[ ${failed} -eq 0 ]] && passed=$((passed + 1))
     done
-    summary+=("${scenario}: ${passed}/${RUNS}")
+    summary+=("${scenario}: ${passed}/$((RUNS - errors)) passed, ${errors} model errors")
 done
 echo "== summary"
 printf '%s\n' "${summary[@]}" | tee /results/summary.txt

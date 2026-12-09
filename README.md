@@ -50,7 +50,7 @@ The agent edits only `MEMORY.md`, `CHANGES.md` and its scratch folders unasked; 
 - `sudo` and `su` are blocked; root goes through `pkexec`, so each root command shows the desktop's password dialog naming the command.
 - Polkit on Universal Blue lets a local admin do some things without a password (rpm-ostree, system Flatpaks, firewall, NetworkManager), so opencode's permission prompts are the gate for those.
 
-The default model is opencode's free Big Pickle: no account needed, but its provider may use the data during the free period. The agent sends command output and config files to the model; connect another provider for anything sensitive.
+The default model is opencode's free Big Pickle: no account needed, but its provider may use the data during the free period, and opencode's free models share a usage limit ("Free usage limit reached"). The agent sends command output and config files to the model; connect another provider with `/connect` for anything sensitive or when the limit is hit.
 
 ## Development
 
@@ -62,7 +62,7 @@ just eval -n 3                # behaviour evals with a live model, local only
 just lint fmt-check
 ```
 
-`just eval` runs each `tests/eval/<scenario>` prompt in a throwaway container of the test image, using this working tree's files, with logging fakes for `pkexec`, `sudo`, `rpm-ostree`, `bootc`, `flatpak`, `brew`, `gsettings` and friends, and grades the calls, files and answer. It stays out of CI because it spends free-model requests.
+`just eval` runs each `tests/eval/<scenario>` prompt in a throwaway container of the test image, using this working tree's files, with logging fakes for `pkexec`, `sudo`, `rpm-ostree`, `bootc`, `flatpak`, `brew`, `gsettings` and friends, and grades the calls, files and answer; a provider error such as the free-usage limit is reported as a model error, not graded. It stays out of CI because it spends free-model requests.
 
 ## License
 
