@@ -9,8 +9,8 @@ A sysadmin agent for [Universal Blue](https://universal-blue.org/) images (Bluef
 5. what has to live in `/usr`: a proposed change to the image; `rpm-ostree` layering only when the owner insists
 
 ```bash
-ujust invoke-dinokeeper                                  # open the agent
-ujust invoke-dinokeeper install apache2 on port 8080     # open it on a first prompt
+dinokeeper                                  # open the agent (or: ujust invoke-dinokeeper)
+dinokeeper install apache2 on port 8080     # open it on a first prompt
 ```
 
 ## What is in the agent
@@ -19,7 +19,7 @@ ujust invoke-dinokeeper install apache2 on port 8080     # open it on a first pr
 
 - `/usr/share/dinokeeper/opencode/`: opencode config, the `sysadmin` agent, skills per area, and two plugins: a 200-line cap on the agent's `MEMORY.md`, and handing the user's XDG dirs back to the agent's commands.
 - `/usr/libexec/dinokeeper/agent-env`: the launcher. opencode runs isolated from the user's own opencode setup: config from `/usr`, its data, state and cache under `~/.local/share/dinokeeper/opencode`.
-- `/usr/share/dinokeeper/dinokeeper.just`: the `invoke-dinokeeper` recipe.
+- `/usr/bin/dinokeeper`: the command that opens it; `/usr/share/dinokeeper/dinokeeper.just`: the same as the `invoke-dinokeeper` recipe.
 - `/usr/bin/bluefin-mcp`: [bluefin-mcp](https://github.com/projectbluefin/bluefin-mcp) (Apache-2.0) at a pinned commit, the agent's MCP server.
 - `/usr/libexec/dinokeeper/selftest`: fixed checks of all the above inside an image.
 
@@ -40,6 +40,16 @@ RUN echo 'import "/usr/share/dinokeeper/sysext.just"' >> /usr/share/ublue-os/jus
 - `dinokeeper-install.service` installs the extension at boot, once; `ujust remove-dinokeeper` removes it and keeps it removed until `ujust install-dinokeeper`.
 - `ujust update-dinokeeper` updates it to the latest release.
 - `/usr/libexec/dinokeeper/sysext` pulls with `skopeo` and accepts only images signed with dinokeeper's key (`/usr/share/dinokeeper/trust/`), whatever the host's own `policy.json` says.
+
+### On a stock image
+
+On an image without the bootstrap, such as stock Bazzite, Aurora or Bluefin, `install.sh` installs the bootstrap as a second system extension (`dinokeeper-bootstrap`) and then the agent:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/stixes/dinokeeper/main/install.sh | sudo bash
+sudo /usr/libexec/dinokeeper/sysext install    # update
+sudo /usr/libexec/dinokeeper/sysext remove     # remove both extensions
+```
 
 ### As a layer
 

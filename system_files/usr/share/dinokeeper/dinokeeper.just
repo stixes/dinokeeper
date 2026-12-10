@@ -6,10 +6,4 @@
 [group('dinokeeper')]
 [positional-arguments]
 invoke-dinokeeper *prompt:
-    #!/usr/bin/bash
-    set -euo pipefail
-    command -v opencode > /dev/null || brew install opencode
-    if [[ $# -gt 0 ]]; then
-        exec /usr/libexec/dinokeeper/agent-env opencode --standalone --prompt "$*"
-    fi
-    exec /usr/libexec/dinokeeper/agent-env opencode --standalone
+    /usr/bin/dinokeeper "$@"

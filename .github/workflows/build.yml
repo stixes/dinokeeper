@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint
-        run: shellcheck system_files/usr/libexec/dinokeeper/* bootstrap/usr/libexec/dinokeeper/* tests/*.sh
+        run: shellcheck system_files/usr/bin/dinokeeper system_files/usr/libexec/dinokeeper/* bootstrap/usr/libexec/dinokeeper/* install.sh tests/*.sh
 
       - name: Build layer
         # The source label links the GHCR package to this repo (visibility, Actions access).
@@ -96,7 +96,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
-        # The check bootstrap/usr/libexec/dinokeeper/sysext makes, with the key at its checkout path.
+        # The check bootstrap/usr/libexec/dinokeeper/sysext makes, with the trust files of this checkout.
         run: |
           trust=bootstrap/usr/share/dinokeeper/trust
           jq --arg key "${PWD}/${trust}/dinokeeper.pub" \

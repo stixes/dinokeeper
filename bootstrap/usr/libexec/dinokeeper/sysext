@@ -1,52 +1,63 @@
 #!/usr/bin/bash
 # Installs dinokeeper as the system extension /var/lib/extensions/dinokeeper from the signed image
 # ghcr.io/stixes/dinokeeper, or removes it. Run as root.
-#   sysext install    install, or update to the image's current digest
-#   sysext remove     remove; /etc/dinokeeper/disabled keeps dinokeeper-install.service from reinstalling
+#   sysext install    install, or update to the image's current digest; also updates the
+#                     dinokeeper-bootstrap extension when present (install.sh)
+#   sysext remove     remove both; /etc/dinokeeper/disabled keeps dinokeeper-install.service from reinstalling
 set -euo pipefail
 
 image="${DINOKEEPER_IMAGE:-ghcr.io/stixes/dinokeeper:latest}"
-trust=/usr/share/dinokeeper/trust
-ext=/var/lib/extensions/dinokeeper
-release=usr/lib/extension-release.d/extension-release.dinokeeper
+trust="${DINOKEEPER_TRUST:-/usr/share/dinokeeper/trust}"
+extensions=/var/lib/extensions
 disabled=/etc/dinokeeper/disabled
 
+# Moves tree $1 into place as extension $2, released as image ${digest}.
+place() {
+    local release="$1/usr/lib/extension-release.d/extension-release.$2"
+    mkdir -p "$(dirname "${release}")"
+    printf 'ID=_any\nARCHITECTURE=x86-64\nIMAGE_VERSION=%s\n' "${digest}" > "${release}"
+    if [[ -d "${extensions}/$2" ]]; then
+        mv "${extensions}/$2" "${tmp}/old-$2"
+    fi
+    mv "$1" "${extensions}/$2"
+}
+
 install() {
-    local digest installed layer
+    local installed layer
     rm -f "${disabled}"
     digest="$(skopeo inspect --no-creds --format '{{.Digest}}' "docker://${image}")"
-    installed="$(sed -n 's/^IMAGE_VERSION=//p' "${ext}/${release}" 2> /dev/null || true)"
+    installed="$(sed -n 's/^IMAGE_VERSION=//p' \
+        "${extensions}/dinokeeper/usr/lib/extension-release.d/extension-release.dinokeeper" 2> /dev/null || true)"
     if [[ "${digest}" == "${installed}" ]]; then
         echo "dinokeeper is up to date (${digest})"
         return
     fi
-    mkdir -p /var/lib/dinokeeper
+    mkdir -p /var/lib/dinokeeper "${extensions}"
     tmp="$(mktemp -d /var/lib/dinokeeper/update.XXXXXX)"
     trap 'rm -rf "${tmp}"' EXIT
     # The signature check against dinokeeper's own key, independent of the host's policy.json.
-    skopeo copy --quiet --policy "${trust}/policy.json" --registries.d "${trust}/registries.d" \
+    jq --arg key "${trust}/dinokeeper.pub" '.transports.docker["ghcr.io/stixes/dinokeeper"][0].keyPath = $key' \
+        "${trust}/policy.json" > "${tmp}/policy.json"
+    skopeo copy --quiet --policy "${tmp}/policy.json" --registries.d "${trust}/registries.d" \
         "docker://${image%:*}@${digest}" "dir:${tmp}/image"
     mkdir "${tmp}/root"
     for layer in $(jq -r '.layers[].digest' "${tmp}/image/manifest.json"); do
         tar -xf "${tmp}/image/${layer#sha256:}" -C "${tmp}/root"
     done
-    mkdir -p "$(dirname "${tmp}/root/system_files/${release}")"
-    printf 'ID=_any\nARCHITECTURE=x86-64\nIMAGE_VERSION=%s\n' "${digest}" > "${tmp}/root/system_files/${release}"
-    mkdir -p "$(dirname "${ext}")"
-    if [[ -d "${ext}" ]]; then
-        mv "${ext}" "${tmp}/old"
+    place "${tmp}/root/system_files" dinokeeper
+    if [[ -d "${extensions}/dinokeeper-bootstrap" ]]; then
+        place "${tmp}/root/bootstrap" dinokeeper-bootstrap
     fi
-    mv "${tmp}/root/system_files" "${ext}"
     systemd-sysext refresh
     echo "dinokeeper installed (${digest})"
 }
 
 remove() {
-    rm -rf "${ext}"
+    rm -rf "${extensions}/dinokeeper" "${extensions}/dinokeeper-bootstrap"
     mkdir -p "$(dirname "${disabled}")"
     touch "${disabled}"
     systemd-sysext refresh
-    echo "dinokeeper removed; ujust install-dinokeeper brings it back"
+    echo "dinokeeper removed"
 }
 
 case "${1:-}" in

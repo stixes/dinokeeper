@@ -14,6 +14,7 @@ system_files/usr/libexec/dinokeeper/
   selftest                        # fixed checks inside an image (no model)
 bootstrap/                        # shipped by the host image: sysext install script, install service,
                                   # install/update/remove recipes, signing key + policy for the pull
+install.sh                        # stock images: bootstrap + agent as two extensions (curl | sudo bash)
 tests/consumer.Containerfile      # Universal Blue base + the layer, as an including image builds it
 tests/selftest.sh                 # runs selftest in an image with the host's Homebrew opencode
 tests/eval.sh tests/eval/         # behaviour evals: scenario prompt + setup + check, live model, fake commands
@@ -22,7 +23,7 @@ tests/eval.sh tests/eval/         # behaviour evals: scenario prompt + setup + c
 
 ## Rules
 
-- The paths under `/usr/share/dinokeeper`, `/usr/libexec/dinokeeper`, `host.md`, `dinokeeper-install.service` and the recipe names are the interface images depend on; changing one is a breaking change, called out in the commit message.
+- The paths under `/usr/share/dinokeeper`, `/usr/libexec/dinokeeper`, `/usr/bin/dinokeeper`, `host.md`, `dinokeeper-install.service`, `install.sh`'s URL and the recipe names are the interface images depend on; changing one is a breaking change, called out in the commit message.
 - `system_files/` and `bootstrap/` stay disjoint: the extension overlays the host's `/usr`, so a bootstrap file in `system_files/` would shadow the host's copy.
 - Signing: legacy `.sig` tag, no Rekor upload; the private key is the repo secret `SIGNING_SECRET`, the public key `bootstrap/usr/share/dinokeeper/trust/dinokeeper.pub`.
 - The layer stays image-agnostic: nothing names a specific image or person. Facts about one image go in that image's `/usr/share/dinokeeper/host.md`.
