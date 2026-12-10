@@ -13,10 +13,12 @@ ujust invoke-dinokeeper                                  # open the agent
 ujust invoke-dinokeeper install apache2 on port 8080     # open it on a first prompt
 ```
 
-## What is in the layer
+## What is in the agent
+
+`/system_files` of the image `ghcr.io/stixes/dinokeeper`:
 
 - `/usr/share/dinokeeper/opencode/`: opencode config, the `sysadmin` agent, skills per area, and two plugins: a 200-line cap on the agent's `MEMORY.md`, and handing the user's XDG dirs back to the agent's commands.
-- `/usr/libexec/dinokeeper/agent-env`: the launcher. opencode runs isolated from the user's own opencode setup: config from the layer, its data, state and cache under `~/.local/share/dinokeeper/opencode`.
+- `/usr/libexec/dinokeeper/agent-env`: the launcher. opencode runs isolated from the user's own opencode setup: config from `/usr`, its data, state and cache under `~/.local/share/dinokeeper/opencode`.
 - `/usr/share/dinokeeper/dinokeeper.just`: the `invoke-dinokeeper` recipe.
 - `/usr/bin/bluefin-mcp`: [bluefin-mcp](https://github.com/projectbluefin/bluefin-mcp) (Apache-2.0) at a pinned commit, the agent's MCP server.
 - `/usr/libexec/dinokeeper/selftest`: fixed checks of all the above inside an image.
@@ -25,12 +27,30 @@ opencode itself comes from Homebrew; the recipe installs it when missing.
 
 ## Including it in an image
 
+### As a system extension
+
+The image ships a small bootstrap (`/bootstrap` of the same image); the agent itself is a [systemd-sysext](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysext.html) in `/var/lib/extensions/dinokeeper`, read-only over `/usr`, updated without rebuilding the image or rebooting:
+
+```dockerfile
+COPY --from=ghcr.io/stixes/dinokeeper:latest@sha256:<digest> /bootstrap /
+RUN echo 'import "/usr/share/dinokeeper/sysext.just"' >> /usr/share/ublue-os/just/60-custom.just && \
+    systemctl enable dinokeeper-install.service
+```
+
+- `dinokeeper-install.service` installs the extension at boot, once; `ujust remove-dinokeeper` removes it and keeps it removed until `ujust install-dinokeeper`.
+- `ujust update-dinokeeper` updates it to the latest release.
+- `/usr/libexec/dinokeeper/sysext` pulls with `skopeo` and accepts only images signed with dinokeeper's key (`/usr/share/dinokeeper/trust/`), whatever the host's own `policy.json` says.
+
+### As a layer
+
+The agent baked into the image, updated with it:
+
 ```dockerfile
 COPY --from=ghcr.io/stixes/dinokeeper:latest@sha256:<digest> /system_files /
 RUN echo 'import "/usr/share/dinokeeper/dinokeeper.just"' >> /usr/share/ublue-os/just/60-custom.just
 ```
 
-Pin the digest and let Dependabot or Renovate bump it. Optionally add `/usr/share/dinokeeper/host.md`: facts about your image the agent should know, such as its source repo and layout, so it can propose image changes there.
+Either way, pin the digest and let Dependabot or Renovate bump it. Optionally add `/usr/share/dinokeeper/host.md`: facts about your image the agent should know, such as its source repo and layout, so it can propose image changes there.
 
 ## The owner's workspace
 

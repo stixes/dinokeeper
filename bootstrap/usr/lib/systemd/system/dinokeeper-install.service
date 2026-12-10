@@ -1,0 +1,16 @@
+[Unit]
+Description=Install dinokeeper, the sysadmin agent, as a system extension
+Documentation=https://github.com/stixes/dinokeeper
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/extensions/dinokeeper
+ConditionPathExists=!/etc/dinokeeper/disabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/dinokeeper/sysext install
+Restart=on-failure
+RestartSec=15min
+
+[Install]
+WantedBy=multi-user.target

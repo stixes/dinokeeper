@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint
-        run: shellcheck system_files/usr/libexec/dinokeeper/* tests/*.sh
+        run: shellcheck system_files/usr/libexec/dinokeeper/* bootstrap/usr/libexec/dinokeeper/* tests/*.sh
 
       - name: Build layer
         # The source label links the GHCR package to this repo (visibility, Actions access).
@@ -56,6 +56,7 @@ jobs:
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
+        # Writes ~/.docker/config.json, read by cosign and podman alike.
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -69,6 +70,40 @@ jobs:
           podman push --digestfile=/tmp/digest localhost/dinokeeper:latest "${IMAGE}:latest"
           podman push localhost/dinokeeper:latest "${IMAGE}:${GITHUB_SHA::7}"
           echo "digest=$(< /tmp/digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Install cosign
+        if: github.event_name != 'pull_request'
+        # cosign-release pins the signing binary; installer bumps leave it unchanged.
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.2'
+
+      - name: Sign image
+        if: github.event_name != 'pull_request'
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
+          DIGEST: ${{ steps.push.outputs.digest }}
+        # Legacy .sig tag: containers-policy cannot read the new bundle format.
+        # No public Rekor entry; hosts verify by key only.
+        run: |
+          cosign sign -y --new-bundle-format=false --use-signing-config=false \
+            --tlog-upload=false \
+            --key env://COSIGN_PRIVATE_KEY \
+            "${IMAGE}@${DIGEST}"
+
+      - name: Verify with the sysext policy
+        if: github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        # The check bootstrap/usr/libexec/dinokeeper/sysext makes, with the key at its checkout path.
+        run: |
+          trust=bootstrap/usr/share/dinokeeper/trust
+          jq --arg key "${PWD}/${trust}/dinokeeper.pub" \
+            '.transports.docker["ghcr.io/stixes/dinokeeper"][0].keyPath = $key' \
+            "${trust}/policy.json" > /tmp/policy.json
+          skopeo copy --quiet --policy /tmp/policy.json --registries.d "${trust}/registries.d" \
+            "docker://${IMAGE}@${DIGEST}" dir:/tmp/verify
 
       - name: Attest build provenance
         if: github.event_name != 'pull_request'

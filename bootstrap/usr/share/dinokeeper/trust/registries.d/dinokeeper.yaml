@@ -1,0 +1,4 @@
+# Fetches the cosign signatures policy.json requires for the dinokeeper image.
+docker:
+  ghcr.io/stixes/dinokeeper:
+    use-sigstore-attachments: true

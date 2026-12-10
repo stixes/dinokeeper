@@ -5,5 +5,7 @@ ARG LAYER=localhost/dinokeeper:latest
 FROM ${LAYER} AS dinokeeper
 
 FROM ${BASE}
+# The merged view of a host with the bootstrap and the installed extension.
+COPY --from=dinokeeper /bootstrap /
 COPY --from=dinokeeper /system_files /
-RUN echo 'import "/usr/share/dinokeeper/dinokeeper.just"' >> /usr/share/ublue-os/just/60-custom.just
+RUN echo 'import "/usr/share/dinokeeper/sysext.just"' >> /usr/share/ublue-os/just/60-custom.just

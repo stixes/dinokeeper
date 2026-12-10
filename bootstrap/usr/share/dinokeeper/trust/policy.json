@@ -1,0 +1,14 @@
+{
+  "default": [{"type": "reject"}],
+  "transports": {
+    "docker": {
+      "ghcr.io/stixes/dinokeeper": [
+        {
+          "type": "sigstoreSigned",
+          "keyPath": "/usr/share/dinokeeper/trust/dinokeeper.pub",
+          "signedIdentity": {"type": "matchRepository"}
+        }
+      ]
+    }
+  }
+}

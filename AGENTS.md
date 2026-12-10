@@ -1,26 +1,30 @@
 # AGENTS.md
 
-`dinokeeper`: a sysadmin agent (opencode config, skills, plugins, launcher, bluefin-mcp) shipped as an OCI layer for Universal Blue images. CI publishes `ghcr.io/stixes/dinokeeper:latest`; images include it with `COPY --from` (README.md).
+`dinokeeper`: a sysadmin agent (opencode config, skills, plugins, launcher, bluefin-mcp) for Universal Blue images. CI publishes the signed `ghcr.io/stixes/dinokeeper:latest`; images ship its bootstrap and get the agent as a system extension, or copy the agent in as a layer (README.md).
 
 ## Layout
 
 ```
-Containerfile                     # bluefin-mcp Go stage -> FROM scratch with /system_files
+Containerfile                     # bluefin-mcp Go stage -> FROM scratch with /system_files and /bootstrap
 system_files/usr/share/dinokeeper/
   opencode/                       # OPENCODE_CONFIG_DIR: opencode.json, agents/, skills/, plugins/
   dinokeeper.just                 # ujust recipes, imported by an image's 60-custom.just
 system_files/usr/libexec/dinokeeper/
   agent-env                       # launcher: isolated opencode, user XDG dirs kept for commands
   selftest                        # fixed checks inside an image (no model)
+bootstrap/                        # shipped by the host image: sysext install script, install service,
+                                  # install/update/remove recipes, signing key + policy for the pull
 tests/consumer.Containerfile      # Universal Blue base + the layer, as an including image builds it
 tests/selftest.sh                 # runs selftest in an image with the host's Homebrew opencode
 tests/eval.sh tests/eval/         # behaviour evals: scenario prompt + setup + check, live model, fake commands
-.github/workflows/build.yml       # PR: lint, build, selftest. main: also push and attest
+.github/workflows/build.yml       # PR: lint, build, selftest. main: also push, sign, verify, attest
 ```
 
 ## Rules
 
-- The paths under `/usr/share/dinokeeper`, `/usr/libexec/dinokeeper`, `host.md` and the recipe name are the interface images depend on; changing one is a breaking change, called out in the commit message.
+- The paths under `/usr/share/dinokeeper`, `/usr/libexec/dinokeeper`, `host.md`, `dinokeeper-install.service` and the recipe names are the interface images depend on; changing one is a breaking change, called out in the commit message.
+- `system_files/` and `bootstrap/` stay disjoint: the extension overlays the host's `/usr`, so a bootstrap file in `system_files/` would shadow the host's copy.
+- Signing: legacy `.sig` tag, no Rekor upload; the private key is the repo secret `SIGNING_SECRET`, the public key `bootstrap/usr/share/dinokeeper/trust/dinokeeper.pub`.
 - The layer stays image-agnostic: nothing names a specific image or person. Facts about one image go in that image's `/usr/share/dinokeeper/host.md`.
 - This repo is public. Commits, files, test fixtures and eval scenarios carry no personal data: no real hostnames, home paths, emails other than the noreply one, or tokens.
 - Check with `just lint`, `just fmt-check` and, after `just test-image`, `just selftest`. Changes to `opencode/` also get `just eval -n 3`; it stays out of CI because it spends free-model requests.

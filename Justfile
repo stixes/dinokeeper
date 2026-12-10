@@ -25,9 +25,10 @@ eval *args:
 
 # shellcheck the scripts
 lint:
-    shellcheck system_files/usr/libexec/dinokeeper/* tests/*.sh
+    shellcheck system_files/usr/libexec/dinokeeper/* bootstrap/usr/libexec/dinokeeper/* tests/*.sh
 
 # Check formatting of the Justfile and the ujust recipes
 fmt-check:
     just --unstable --fmt --check
     just --unstable --fmt --check --justfile system_files/usr/share/dinokeeper/dinokeeper.just
+    just --unstable --fmt --check --justfile bootstrap/usr/share/dinokeeper/sysext.just

@@ -11,7 +11,7 @@ fail() {
 config_dir=/usr/share/dinokeeper/opencode
 
 grep -qx invoke-dinokeeper < <(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n') ||
-    fail "ujust lists no invoke-dinokeeper (import /usr/share/dinokeeper/dinokeeper.just in 60-custom.just)"
+    fail "ujust lists no invoke-dinokeeper (import /usr/share/dinokeeper/sysext.just in 60-custom.just)"
 
 for skill in "${config_dir}"/skills/*/; do
     grep -qx "name: $(basename "${skill}")" "${skill}SKILL.md" || fail "skill ${skill} name mismatch"
