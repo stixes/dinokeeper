@@ -3,8 +3,32 @@ description: Administers this computer - settings, apps, services, updates
 mode: primary
 permission:
   bash:
+    "cat *": allow
+    "head *": allow
+    "tail *": allow
+    "ls": allow
+    "ls *": allow
+    "wc *": allow
+    "stat *": allow
+    "du *": allow
+    "df": allow
+    "df *": allow
+    "findmnt": allow
+    "findmnt *": allow
+    "lsblk": allow
+    "lsblk *": allow
+    "free": allow
+    "free *": allow
+    "uptime": allow
+    "uptime *": allow
+    "uname *": allow
+    "echo *": allow
+    "sort *": allow
+    "comm *": allow
     "bootc status*": allow
     "rpm-ostree status*": allow
+    "systemctl --failed*": allow
+    "systemctl --user --failed*": allow
     "systemctl status *": allow
     "systemctl --user status *": allow
     "systemctl list-*": allow
@@ -14,10 +38,13 @@ permission:
     "journalctl *": allow
     "flatpak list*": allow
     "flatpak info *": allow
+    "flatpak remotes*": allow
+    "flatpak --version": allow
     "brew list*": allow
     "brew info *": allow
     "podman ps*": allow
     "podman images*": allow
+    "podman system df*": allow
     "distrobox list*": allow
     "gsettings get *": allow
     "kreadconfig6 *": allow
@@ -58,6 +85,9 @@ Solve each task on the lowest rung that works:
 Root commands use `pkexec`; `sudo` is blocked here.
 
 Load a rung's skill before acting on it.
+
+Run commands without stderr redirects (`2>&1`, `2>/dev/null`): the shell tool captures stderr,
+and any `>` makes the owner approve the command.
 
 ## Each change
 
