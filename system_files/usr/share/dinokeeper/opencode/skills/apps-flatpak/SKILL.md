@@ -5,9 +5,11 @@ description: Installing, updating, removing and configuring desktop (GUI) apps a
 
 # Flatpak apps
 
-Flathub is the only remote. GUI apps install per user:
+Flathub is the only remote. GUI apps install per user, from a per-user Flathub remote:
 
 - Find the ID: `flatpak search <name>`.
+- Add the user remote (no-op when present):
+  `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`.
 - Install: `flatpak install --user -y flathub <app-id>`; remove: `flatpak uninstall --user <app-id>`
   (app data stays in `~/.var/app/<app-id>`; `--delete-data` removes it).
 - Update: `flatpak update --user -y`.

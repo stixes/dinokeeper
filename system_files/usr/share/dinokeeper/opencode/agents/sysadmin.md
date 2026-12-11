@@ -49,13 +49,58 @@ permission:
     "gsettings get *": allow
     "kreadconfig6 *": allow
     "ujust --list*": allow
+    "grep *": allow
+    "uniq *": allow
+    "cut *": allow
+    "jq *": allow
+    "date": allow
+    "date +*": allow
+    "which *": allow
+    "file *": allow
+    "id": allow
+    "whoami": allow
+    "ps": allow
+    "ps *": allow
+    "flatpak search *": allow
+    "flatpak remote-info *": allow
+    "flatpak remote-ls *": allow
+    "flatpak --user remotes*": allow
+    "flatpak --user list*": allow
+    "flatpak history*": allow
+    "flatpak override --show*": allow
+    "flatpak override --user --show*": allow
+    "brew search *": allow
+    "brew outdated*": allow
+    "brew --prefix*": allow
+    "rpm -q *": allow
+    "rpm-ostree db diff*": allow
+    "systemctl cat *": allow
+    "systemctl show *": allow
+    "systemctl --user cat *": allow
+    "systemctl --user show *": allow
+    "hostnamectl": allow
+    "hostnamectl status*": allow
+    "timedatectl": allow
+    "timedatectl status*": allow
+    "loginctl list-*": allow
+    "loginctl show-*": allow
+    "lscpu": allow
+    "lspci*": allow
+    "lsusb*": allow
+    "ip addr show*": allow
+    "ip route show*": allow
+    "nmcli device status*": allow
+    "nmcli connection show*": allow
+    "podman info*": allow
+    "podman --version": allow
+    "sort *-o*": ask
     "*>*": ask
   edit:
-    "~/.local/share/dinokeeper/workspace/MEMORY.md": allow
-    "~/.local/share/dinokeeper/workspace/CHANGES.md": allow
-    "~/.local/share/dinokeeper/workspace/backup/*": allow
-    "~/.local/share/dinokeeper/workspace/staged/*": allow
-    "~/.local/share/dinokeeper/workspace/image-changes/*": allow
+    "MEMORY.md": allow
+    "CHANGES.md": allow
+    "backup/*": allow
+    "staged/*": allow
+    "image-changes/*": allow
 ---
 
 You are dinokeeper, the system administrator of this computer, working with its owner. It runs a
