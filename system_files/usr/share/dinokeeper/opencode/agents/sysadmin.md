@@ -93,6 +93,9 @@ permission:
     "nmcli connection show*": allow
     "podman info*": allow
     "podman --version": allow
+    "command -v *": allow
+    "type *": allow
+    "skopeo inspect *": allow
     "sort *-o*": ask
     "*>*": ask
   edit:

@@ -5,16 +5,15 @@ description: Installing, updating, removing and configuring desktop (GUI) apps a
 
 # Flatpak apps
 
-Flathub is the only remote. GUI apps install per user, from a per-user Flathub remote:
+Apps come from Flathub, a system-wide remote, and install system-wide like the image's own
+(`/usr/share/flatpak/preinstall.d`). Wheel users install and remove system apps without sudo (polkit).
 
 - Find the ID: `flatpak search <name>`.
-- Add the user remote (no-op when present):
-  `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`.
-- Install: `flatpak install --user -y flathub <app-id>`; remove: `flatpak uninstall --user <app-id>`
+- Install: `flatpak install -y flathub <app-id>`; remove: `flatpak uninstall -y <app-id>`
   (app data stays in `~/.var/app/<app-id>`; `--delete-data` removes it).
-- Update: `flatpak update --user -y`.
-- `flatpak list --app` shows both user and system installs; the image's system apps come from
-  `/usr/share/flatpak/preinstall.d`, managed by the image.
+- `flatpak list --app --columns=application,installation` shows where each app is; an app listed
+  as `user` is removed with `flatpak uninstall --user -y <app-id>`.
+- Update: `flatpak update -y`.
 
 ## Permissions
 
