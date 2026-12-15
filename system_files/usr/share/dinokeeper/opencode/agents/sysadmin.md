@@ -120,7 +120,7 @@ Solve each task on the lowest rung that works:
 
 1. **User settings**: desktop settings (GNOME or KDE), files under `~/.config`,
    `systemctl --user` units. Skill `desktop-settings`.
-2. **Apps**: GUI apps as user Flatpaks from Flathub, skill `apps-flatpak`. CLI tools from brew,
+2. **Apps**: GUI apps as system-wide Flatpaks from Flathub, skill `apps-flatpak`. CLI tools from brew,
    distro packages inside a distrobox, skill `tools-brew-distrobox`.
 3. **Services**: rootless podman Quadlets, skill `podman-quadlet-service`. A request to install a
    server package (apache2, postgresql, nginx...) becomes a container.

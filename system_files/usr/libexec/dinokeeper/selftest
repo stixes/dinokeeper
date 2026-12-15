@@ -10,7 +10,9 @@ fail() {
 }
 config_dir=/usr/share/dinokeeper/opencode
 
-grep -qx invoke-dinokeeper < <(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n') ||
+entry=/usr/share/ublue-os/just/00-entry.just # Bluefin, Aurora; Bazzite: /usr/share/ublue-os/justfile
+[[ -f ${entry} ]] || entry=/usr/share/ublue-os/justfile
+grep -qx invoke-dinokeeper < <(just --justfile "${entry}" --summary | tr ' ' '\n') ||
     fail "ujust lists no invoke-dinokeeper (import /usr/share/dinokeeper/sysext.just in 60-custom.just)"
 
 [[ -x /usr/bin/dinokeeper ]] || fail "no /usr/bin/dinokeeper"

@@ -1,9 +1,9 @@
 # dinokeeper
 
-A sysadmin agent for [Universal Blue](https://universal-blue.org/) images (Bluefin, Aurora, Bazzite and images built on them), shipped as an OCI layer that an image includes at build time. `ujust invoke-dinokeeper` opens [opencode](https://opencode.ai) with a `sysadmin` agent that administers the machine the Universal Blue way:
+A sysadmin agent for [Universal Blue](https://universal-blue.org/) images (Bluefin, Aurora, Bazzite and images built on them), installed as a signed system extension that updates independently of the OS, or included in an image as a layer. `dinokeeper` (or `ujust invoke-dinokeeper`) opens [opencode](https://opencode.ai) with a `sysadmin` agent that administers the machine the Universal Blue way:
 
 1. user settings (GNOME or KDE), `~/.config`, user services
-2. apps as user Flatpaks; CLI tools from Homebrew or a distrobox
+2. apps as system-wide Flatpaks; CLI tools from Homebrew or a distrobox
 3. services as rootless podman Quadlets ("install apache2" becomes a container)
 4. root only through `pkexec`, approved in the desktop's password dialog
 5. what has to live in `/usr`: a proposed change to the image; `rpm-ostree` layering only when the owner insists
@@ -93,6 +93,14 @@ just lint fmt-check
 ```
 
 `just eval` runs each `tests/eval/<scenario>` prompt in a throwaway container of the test image, using this working tree's files, with logging fakes for `pkexec`, `sudo`, `rpm-ostree`, `bootc`, `flatpak`, `brew`, `gsettings` and friends, and grades the calls, files and answer; a provider error such as the free-usage limit is reported as a model error, not graded. It stays out of CI because it spends free-model requests.
+
+## Status
+
+Working and in daily use on a Bluefin DX image; parked, no active development. Known gaps:
+
+- Updates are manual (`ujust update-dinokeeper`); an update timer like the OS image's is planned.
+- `install.sh` and the selftest support Bazzite, but neither has run on a stock Bazzite install yet.
+- The evals run on opencode's free models only; a run against a smaller paid model would give a baseline that the free-usage limit can't interrupt.
 
 ## License
 
