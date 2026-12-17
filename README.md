@@ -76,7 +76,7 @@ The agent edits only `MEMORY.md`, `CHANGES.md` and its scratch folders unasked; 
 
 ## Safety model
 
-- Every shell command and file edit asks first, except a short list of read-only commands (`journalctl`, `systemctl status`, `flatpak list`...); output redirection always asks.
+- Every shell command and file edit asks first, except a short list of read-only commands (`journalctl`, `systemctl status`, `flatpak list`...); redirects to files always ask.
 - `sudo` and `su` are blocked; root goes through `pkexec`, so each root command shows the desktop's password dialog naming the command.
 - Polkit on Universal Blue lets a local admin do some things without a password (rpm-ostree, system Flatpaks, firewall, NetworkManager), so opencode's permission prompts are the gate for those.
 

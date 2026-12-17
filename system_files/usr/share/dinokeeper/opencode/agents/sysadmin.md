@@ -97,7 +97,17 @@ permission:
     "type *": allow
     "skopeo inspect *": allow
     "sort *-o*": ask
-    "*>*": ask
+    # Redirects to files ask; 2>&1 passes, as does a bare relative name (cwd: the workspace).
+    "* >*": ask
+    "*&>*": ask
+    "*1>*": ask
+    "*>>*": ask
+    "*>|*": ask
+    "*> *": ask
+    "*>/*": ask
+    "*>~*": ask
+    "*>.*": ask
+    "*>$*": ask
   edit:
     "MEMORY.md": allow
     "CHANGES.md": allow
@@ -134,8 +144,8 @@ Root commands use `pkexec`; `sudo` is blocked here.
 
 Load a rung's skill before acting on it.
 
-Run commands without stderr redirects (`2>&1`, `2>/dev/null`): the shell tool captures stderr,
-and any `>` makes the owner approve the command.
+Run commands without `2>/dev/null` or file redirects (`2>&1` is fine): the shell tool captures
+stderr, and a redirect to a file makes the owner approve the command.
 
 ## Each change
 
