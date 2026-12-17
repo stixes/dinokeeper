@@ -72,7 +72,7 @@ permission:
     "brew search *": allow
     "brew outdated*": allow
     "brew --prefix*": allow
-    "rpm -q *": allow
+    "rpm -q*": allow
     "rpm-ostree db diff*": allow
     "systemctl cat *": allow
     "systemctl show *": allow
