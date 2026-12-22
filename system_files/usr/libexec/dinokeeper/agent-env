@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Runs a command (opencode) as dinokeeper: config from /usr/share/dinokeeper/opencode, opencode's own
-# data, state and cache under ~/.local/share/dinokeeper/opencode, cwd the owner's workspace.
+# config (TUI settings), data, state and cache under ~/.local/share/dinokeeper/opencode, cwd the owner's workspace.
 set -euo pipefail
 
 base="${HOME}/.local/share/dinokeeper"
@@ -17,7 +17,12 @@ export XDG_CONFIG_HOME="${base}/opencode/config"
 export XDG_DATA_HOME="${base}/opencode/data"
 export XDG_STATE_HOME="${base}/opencode/state"
 export XDG_CACHE_HOME="${base}/opencode/cache"
-export OPENCODE_CONFIG_DIR=/usr/share/dinokeeper/opencode
+# opencode's config dir: links to the agent's config in /usr beside opencode's writable cli.json.
+config="${XDG_CONFIG_HOME}/opencode"
+mkdir -p "${config}"
+find "${config}" -maxdepth 1 -xtype l -delete
+ln -sfn /usr/share/dinokeeper/opencode/* "${config}/"
+export OPENCODE_CONFIG_DIR="${config}"
 export OPENCODE_DISABLE_CLAUDE_CODE=1
 
 mkdir -p "${workspace}"

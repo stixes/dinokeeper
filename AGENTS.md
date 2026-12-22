@@ -7,7 +7,7 @@
 ```
 Containerfile                     # bluefin-mcp Go stage -> FROM scratch with /system_files and /bootstrap
 system_files/usr/share/dinokeeper/
-  opencode/                       # OPENCODE_CONFIG_DIR: opencode.json, agents/, skills/, plugins/
+  opencode/                       # opencode config (agent-env links it into OPENCODE_CONFIG_DIR): opencode.json, agents/, skills/, plugins/
   dinokeeper.just                 # ujust recipes, imported by an image's 60-custom.just
 system_files/usr/bin/dinokeeper     # the command: opens the agent, optionally on a first prompt
 system_files/usr/libexec/dinokeeper/

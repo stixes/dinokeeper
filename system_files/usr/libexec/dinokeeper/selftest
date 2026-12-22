@@ -39,10 +39,12 @@ workspace="${HOME}/.local/share/dinokeeper/workspace"
 
 config="$(run opencode debug config --standalone)"
 sources="$(jq -r '[.[].path] | unique | join(" ")' <<< "${config}")"
-[[ "${sources}" == "${config_dir} ${config_dir}/opencode.json" ]] || fail "config sources: ${sources}"
+links="${HOME}/.local/share/dinokeeper/opencode/config/opencode"
+[[ "${sources}" == "${links} ${links}/opencode.json" ]] || fail "config sources: ${sources}"
+[[ "$(readlink -f "${links}/opencode.json")" == "${config_dir}/opencode.json" ]] || fail "config does not link to ${config_dir}"
 [[ "$(jq -r '.[0].info.default_agent' <<< "${config}")" == sysadmin ]] || fail "default agent is not sysadmin"
 
-for path in data state cache; do
+for path in config data state cache; do
     [[ "$(run opencode debug paths "${path}")" == "${HOME}/.local/share/dinokeeper/opencode/${path}/opencode" ]] ||
         fail "opencode ${path} dir outside ~/.local/share/dinokeeper/opencode"
 done

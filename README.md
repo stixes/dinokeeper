@@ -79,6 +79,7 @@ The agent edits only `MEMORY.md`, `CHANGES.md` and its scratch folders unasked; 
 - Every shell command and file edit asks first, except a short list of read-only commands (`journalctl`, `systemctl status`, `flatpak list`...); redirects to files always ask.
 - `sudo` and `su` are blocked; root goes through `pkexec`, so each root command shows the desktop's password dialog naming the command.
 - Polkit on Universal Blue lets a local admin do some things without a password (rpm-ostree, system Flatpaks, firewall, NetworkManager), so opencode's permission prompts are the gate for those.
+- An owner who trusts the agent turns the prompts off in opencode's settings: Session → Permissions → auto accept (saved per user in `~/.local/share/dinokeeper/opencode/config/opencode/cli.json`). `sudo` and `su` stay blocked and `pkexec` still shows its password dialog; the polkit actions above and deleting the owner's files then run unasked.
 
 The default model is opencode's free Big Pickle: no account needed, but its provider may use the data during the free period, and opencode's free models share a usage limit ("Free usage limit reached"). The agent sends command output and config files to the model; connect another provider with `/connect` for anything sensitive or when the limit is hit.
 
