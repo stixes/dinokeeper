@@ -96,6 +96,20 @@ permission:
     "command -v *": allow
     "type *": allow
     "skopeo inspect *": allow
+    "pgrep *": allow
+    "hostname": allow
+    "date -r *": allow
+    "gio list *": allow
+    "gio info *": allow
+    "gsettings range *": allow
+    "gsettings describe *": allow
+    "gsettings list-*": allow
+    "flatpak permissions*": allow
+    "flatpak permission-show *": allow
+    "flatpak run --command=gsettings * get *": allow
+    "flatpak run --command=gsettings * range *": allow
+    "flatpak run --command=gsettings * describe *": allow
+    "flatpak run --command=gsettings * list-*": allow
     "sort *-o*": ask
     # Redirects to files ask; 2>&1 passes, as does a bare relative name (cwd: the workspace).
     "* >*": ask
