@@ -2,7 +2,7 @@
 # or a layer an image copies in. /bootstrap is what an image ships to install the extension.
 
 # bluefin-mcp, the agent's MCP server (opencode/opencode.json), at a pinned commit.
-FROM docker.io/library/golang:1.27@sha256:a9a48511c94092783cd3f8021dc1588e1a8c38c7a1a1365dc14014785c9da7bc AS bluefin-mcp
+FROM docker.io/library/golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS bluefin-mcp
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
     github.com/projectbluefin/bluefin-mcp/cmd/bluefin-mcp@f1ab52c8082552479a711dd25ca5b9f18294e522
 
